@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabase } from '@/utils/supabase';
+import { requireCronSecret } from '@/lib/cronAuth';
 
 export async function GET(request: Request) {
   try {
-    const authHeader = request.headers.get('authorization');
-    if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-      return new NextResponse('Unauthorized Cron Execution', { status: 401 });
-    }
+    // Fail-closed: CRON_SECRET 沒設定一律視為未授權（見 @/lib/cronAuth）。
+    const authError = requireCronSecret(request);
+    if (authError) return authError;
 
     const supabase = createServerSupabase();
     const { data: allTokens, error: fetchError } = await supabase.from('settings').select('*').eq('key', 'schwab_refresh_token');

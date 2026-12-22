@@ -277,7 +277,7 @@ async function scanForSignalsAndTrade(userId) {
         if (ticker === 'TQQQ') {
             if (!isBullMarket || candidates.length > 0) {
                 console.log(`🔪 觸發大盤危機 或 需要現金接刀，賣出所有 TQQQ！`);
-                await executeSell(ticker, pos.shares);
+                await executeSell(userId, ticker, pos.shares);
             }
         } else {
             // 需要針對沒有抓到歷史資料的做二次 API 價格確認
@@ -291,10 +291,10 @@ async function scanForSignalsAndTrade(userId) {
             if (currentStrats) {
                 if (currentStrats.close > currentStrats.ma5) {
                     console.log(`✅ [${ticker}] 反彈超過 MA5，執行獲利了結！`);
-                    await executeSell(ticker, pos.shares);
+                    await executeSell(userId, ticker, pos.shares);
                 } else if (currentStrats.close < pos.avgCost * 0.90) {
                     console.log(`🛑 [${ticker}] 虧損達 10% 觸發極端停損！`);
-                    await executeSell(ticker, pos.shares);
+                    await executeSell(userId, ticker, pos.shares);
                 }
             }
         }

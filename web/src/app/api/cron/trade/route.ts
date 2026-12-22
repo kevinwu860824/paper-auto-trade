@@ -1,16 +1,15 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabase } from '@/utils/supabase';
 import { scanForSignalsAndTrade } from '@/lib/schwabEngine';
+import { requireCronSecret } from '@/lib/cronAuth';
 
 export const maxDuration = 300; // Allow 5 minutes maximum for Vercel execution (Hobby Tier max is usually 10-60s, Pro is 300s. Rate limits are handled inside).
 
 export async function GET(request: Request) {
   try {
-    // Basic protection against brute force triggering (In Vercel production, utilize CRON_SECRET)
-    const authHeader = request.headers.get('authorization');
-    if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-      return new NextResponse('Unauthorized Cron Execution', { status: 401 });
-    }
+    // Fail-closed: CRON_SECRET 沒設定一律視為未授權（見 @/lib/cronAuth）。
+    const authError = requireCronSecret(request);
+    if (authError) return authError;
 
     const supabase = createServerSupabase();
     

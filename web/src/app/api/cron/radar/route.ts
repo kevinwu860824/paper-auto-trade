@@ -2,16 +2,18 @@ import { NextResponse } from 'next/server';
 import { createAdminSupabase } from '@/utils/supabase';
 import { createClient } from '@/utils/supabase/server';
 import { getSchwabQuotes } from '@/lib/schwabEngine';
+import { isCronSecretValid } from '@/lib/cronAuth';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const forceAnalyzeAll = searchParams.get('forceAnalyzeAll') === 'true';
 
   // 1. Security Check (Bearer Token for CRON or User Session for Dashboard)
-  const authHeader = request.headers.get('authorization');
+  // Fail-closed: CRON_SECRET 沒設定時 isCronSecretValid 一律回傳 false，
+  // 不會像舊版那樣在比對 `Bearer undefined` 時被繞過。
   let userId: string | null = null;
 
-  if (authHeader === `Bearer ${process.env.CRON_SECRET}`) {
+  if (isCronSecretValid(request)) {
     // Authorized via Cron Secret
   } else {
     // Try authorizing via UI session
