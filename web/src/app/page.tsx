@@ -13,6 +13,7 @@ import { LogoutButton } from "@/components/LogoutButton"
 import { AIPanel } from "@/components/AIPanel"
 import { TradeSignals } from "@/components/TradeSignals"
 import { PortfolioDashboard } from "@/components/PortfolioDashboard"
+import { Phase3ShadowSignals } from "@/components/Phase3ShadowSignals"
 
 export const revalidate = 60 // Refresh every minute
 
@@ -154,6 +155,9 @@ export default async function Dashboard() {
           <TabsContent value="sim" className="space-y-10">
             {/* 🚀 TASK: Top-level Unified Portfolio Dashboard */}
             <PortfolioDashboard />
+
+            {/* Stage 2 Shadow Mode：唯讀顯示，不影響上面的 portfolio 部位 */}
+            <Phase3ShadowSignals />
 
             {/* War Room Layout GRID */}
             <div className="grid grid-cols-12 gap-8 pt-4">
