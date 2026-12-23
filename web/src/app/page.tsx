@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 import { LogoutButton } from "@/components/LogoutButton"
 import { PortfolioDashboard } from "@/components/PortfolioDashboard"
 import { Phase3ShadowSignals } from "@/components/Phase3ShadowSignals"
+import { SchwabRealAccount } from "@/components/SchwabRealAccount"
 
 export const revalidate = 60
 
@@ -107,6 +108,7 @@ export default async function Dashboard() {
 
       <div className="z-10 flex-1 space-y-8 p-8 pt-6 max-w-7xl mx-auto w-full">
         <PortfolioDashboard />
+        <SchwabRealAccount />
         <Phase3ShadowSignals />
       </div>
     </main>
