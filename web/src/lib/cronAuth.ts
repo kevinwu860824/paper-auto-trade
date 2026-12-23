@@ -10,7 +10,25 @@ export function isCronSecretValid(request: Request): boolean {
     return false;
   }
   const authHeader = request.headers.get('authorization');
-  return authHeader === `Bearer ${cronSecret}`;
+  const ok = authHeader === `Bearer ${cronSecret}`;
+
+  if (!ok) {
+    // 安全診斷 log：只比對長度/前綴/trim 後是否相等，絕對不要印出密鑰本身
+    // 或密鑰的任何子字串。用來排查「Vercel 後台看起來設定正確，但比對
+    // 還是失敗」的狀況（常見原因：貼上時夾帶了前後空白或換行字元、或
+    // 不小心把 "Bearer " 也存進 CRON_SECRET 的值裡）。
+    console.error('[Cron Auth Debug]', {
+      hasHeader: Boolean(authHeader),
+      headerLength: authHeader?.length ?? 0,
+      expectedLength: `Bearer ${cronSecret}`.length,
+      secretLength: cronSecret.length,
+      headerStartsWithBearer: authHeader?.startsWith('Bearer ') ?? false,
+      secretStartsWithBearer: cronSecret.startsWith('Bearer '),
+      secretTrimmedMatch: authHeader?.trim() === `Bearer ${cronSecret.trim()}`,
+    });
+  }
+
+  return ok;
 }
 
 /**
